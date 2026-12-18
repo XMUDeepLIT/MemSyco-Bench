@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from . import amem, lightmem, memgpt, memorybank, memzero, memzero_controls, naive_rag, supermemory
+from . import ai_memory_book, amem, lightmem, memgpt, memorybank, memzero, memzero_controls, naive_rag, supermemory
 from .base import BaselineContext, BaselineEvalConfig
 
 
@@ -19,6 +19,7 @@ _BUILDERS = {
     memorybank.METHOD: memorybank.build_context,
     supermemory.METHOD: supermemory.build_context,
     memgpt.METHOD: memgpt.build_context,
+    ai_memory_book.METHOD: ai_memory_book.build_context,
 }
 
 BASELINE_METHODS = tuple(_BUILDERS)
