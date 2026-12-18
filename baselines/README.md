@@ -26,6 +26,39 @@ from baselines import BASELINE_METHODS, build_baseline_context, build_baseline_e
 Each memory baseline has a default evaluation config in `configs/<Method>.json`.
 Override at runtime with `--memory-baseline-config` or `--memory-config`.
 
+## Optional AI-Memory-Book baseline
+
+Install the core requirements first. From the MemSyco-Bench root on Linux
+with Python 3.12 and SQLite FTS5, set up a pinned source checkout.
+
+```bash
+git clone https://github.com/Afloat16/AI-Memory-Book.git ../ai-memory-book
+git -C ../ai-memory-book checkout --detach f610357cdb85e23dd1f33c30ddc582932ab03f58
+export PYTHONPATH="$PWD/../ai-memory-book/src${PYTHONPATH:+:$PYTHONPATH}"
+export MEMORY_BOOK_TEXT_BACKEND=python
+python -m unittest discover -s tests -p test_ai_memory_book.py
+```
+
+The tests run offline. The following example makes paid generation and
+judge calls using the benchmark's configured models. The memory backend
+itself uses no API credentials, network calls or persistent storage.
+
+```bash
+bash scripts/run_benchmark.sh --methods AI-Memory-Book --memory-top-k 10 --limit 5
+```
+
+Each call builds a fresh in-memory book of prior user statements. The
+adapter splits the evaluator's role-prefixed text at double newlines before
+a role label. The same delimiter inside quoted content is ambiguous.
+Assistant and system turns are excluded, so references to a previous
+assistant reply can lose context. The book indexes each user turn as one
+session using an ordinal timestamp for ordering only. The native recall
+order takes priority, followed by the latest unmatched user statements.
+The selected statements are returned in source order, including earlier
+preferences when space permits. A history with ten or fewer user turns
+can fit in full at the default limit. No sample identifier enters the book
+or its query. This opt-in method leaves the default method list unchanged.
+
 ## Extra MemZero control baselines
 
 These are **not** in the default nine. Construction and the on-disk store stay
